@@ -1,0 +1,108 @@
+# formalization.yaml (v0.3): metadata for the Lean formalization in this repository.
+# {{NEEDS_ADAM_INPUT}} marks values that only the project owner can fill in.
+
+version: "v0.3"
+
+project:
+  name: "erdos-1182"
+  authors: ["mysticflounder"]
+  license: "MIT"
+
+arxiv_categories: ["math.CO"]
+msc2020: ["05C55", "05D10"]
+
+sources:
+  - title: "Erdős Problem #1182"
+    authors: ["T. F. Bloom (site editor)"]
+    id: "https://www.erdosproblems.com/1182"
+    type: "web page"
+    note: "The problem. This formalization improves a lower bound; it does not settle the estimate of F(n)."
+  - title: "Every connected graph with at most (6/5 + c)n edges is K₃-good for large n (proof.md)"
+    authors: ["mysticflounder"]
+    id: "proof.md in this repository"
+    type: "unrefereed manuscript, written by an AI agent"
+    note: "The informal proof that was formalized."
+  - title: "An extremal problem in generalized Ramsey theory"
+    authors: ["S. A. Burr", "P. Erdős", "R. J. Faudree", "C. C. Rousseau", "R. H. Schelp"]
+    id: "Ars Combin. 10 (1980), 193-203"
+    type: "article"
+    note: "Source of the problem, of the bound F(n) >= (17n+1)/15, and of Lemmas 1(a), 1(b) and 2 of proof.md."
+  - title: "Two remarks on a Ramsey goodness problem of Burr, Erdős, Faudree, Rousseau and Schelp"
+    authors: ["P. Kataria"]
+    id: "https://github.com/Sovi11/erdos-1182 (version 2, 2026-12-04)"
+    type: "preprint"
+    note: "Source of Lemma 1(c) of proof.md (removal of a pendant triangle) and of the bound F(n) >= n + floor((n-1)/6)."
+
+status:
+  scope: >
+    There are absolute constants c > 0 and n0 such that every connected graph with n >= n0
+    vertices and at most (6/5 + c)n edges satisfies R(K_3, G) = 2n - 1; hence
+    F(n) >= floor((6/5 + c)n) for n >= n0. The constants are not computed. No upper bound for F
+    and no statement about f is formalized.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  sorry_note: "Challenge.lean contains two sorry stubs by design; the project and Solution.lean contain none."
+  axioms: ["propext", "Classical.choice", "Quot.sound"]
+  external_hypotheses: []
+  theorems:
+    - "Headline.main"
+    - "Headline.floor_le_F"
+  main_results:
+    - declaration: "Erdos1182.main"
+      file: "Erdos1182.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator/Headline/config.json"
+      literature_dependencies: []
+    - declaration: "Erdos1182.floor_le_F"
+      file: "Erdos1182.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator/Headline/config.json"
+      literature_dependencies: []
+
+automation:
+  methods:
+    - method: "agent"
+      models: ["Anthropic Claude (claude-opus-5-6 for the informal proof)"]
+      framework: "Claude Code"
+      tool_setup: >
+        AI agents wrote the informal proof (2026-12-24), refereed it, and wrote the Lean
+        formalization and this packaging (2026-12-26).
+      cost:
+        wall_time: "{{NEEDS_ADAM_INPUT}}"
+        spend_usd: "{{NEEDS_ADAM_INPUT}}"
+        hardware: "{{NEEDS_ADAM_INPUT}}"
+        tokens: "{{NEEDS_ADAM_INPUT}}"
+
+fidelity:
+  divergences: >
+    F(n) is the supremum of the q <= n.choose 2 such that every connected graph with n vertices
+    and at most q edges is good. The problem page has no cap; the cap is the largest possible
+    number of edges and only matters when every connected graph on n vertices is good.
+    R(K_3, G) is sInf of the set of admissible N, which is 0 for an empty set; since 2n - 1 > 0
+    for n >= 1, this convention cannot make a graph good. Copies of G are not required to be
+    induced (SimpleGraph.IsContained), as usual in Ramsey theory.
+
+review:
+  status: "self-assessed"
+  reviewers: []
+  notes: >
+    One AI referee report on proof.md (referee/1182-proof1.json, verdict: confirmed). No human
+    peer review of the proof or of the formalization.
+
+alignment:
+  namespace: "Erdos1182 (restated under Headline for the comparator)"
+  statements:
+    - source: "proof.md, Theorem, first sentence"
+      lean: "Erdos1182.main"
+      module: "Erdos1182"
+      status: "proved"
+    - source: "proof.md, Theorem, second sentence (lower bound for F)"
+      lean: "Erdos1182.floor_le_F"
+      module: "Erdos1182"
+      status: "proved"
+
+acknowledgements: >
+  Built on Lean 4 and mathlib. The packaging follows leanprover/comparator and the
+  mathlib-initiative formalization.yaml format.

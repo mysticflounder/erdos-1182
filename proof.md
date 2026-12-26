@@ -1,7 +1,8 @@
 # Erdős problem 1182: connected graphs with at most (6/5 + c)n edges are K₃-good
 
-Status label: `PROVEN (1 referee report, all confirmed: verify/1182-proof1.json)`. This is a partial result on a refinement
-of problem 1182 (the constant in `F(n) = Θ(n)`); it is not a resolution of the
+Status: checked by one AI referee, verdict "confirmed" (`referee/1182-proof1.json`), and
+formalized in Lean without hypotheses (`Erdos1182.main`, see `README.md`). No human has
+refereed it. This is a partial result on a refinement of problem 1182 (the constant in `F(n) = Θ(n)`); it is not a resolution of the
 problem.
 
 ## Statement
@@ -17,7 +18,9 @@ Hence `F(n) ≥ ⌊(6/5 + c) n⌋` for `n ≥ n_0`.
 Earlier lower bounds: `(17n+1)/15` for `n ≥ 4` (Burr, Erdős, Faudree, Rousseau,
 Schelp, Ars Combin. 10 (1980), Theorem 1(a), [BEFRS]) and `n + ⌊(n−1)/6⌋` for
 `n ≥ 4` (P. Kataria, unrefereed preprint, version 2, 4 December 2026,
-github.com/Sovi11/erdos-1182, [K]). The constants `c`, `n_0` are not computed.
+github.com/Sovi11/erdos-1182, [K]). A Lean project gives `43 F(n) ≥ 51n − 46` for
+`n ≥ 4` (github.com/sntntHb/erdos-1182-lower-bound, December 2026, unrefereed); it is
+not used here. The constants `c`, `n_0` are not computed.
 
 ## Conventions
 
