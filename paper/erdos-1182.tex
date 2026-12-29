@@ -1,0 +1,768 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amsthm}
+\usepackage{newpxtext,newpxmath}
+\usepackage{microtype}
+\usepackage[margin=1in]{geometry}
+\usepackage{booktabs,tabularx,xcolor,array}
+\usepackage{enumitem}
+\setlist{itemsep=2pt,topsep=4pt}
+\usepackage[colorlinks=true,linkcolor=blue!55!black,citecolor=blue!55!black,urlcolor=blue!55!black]{hyperref}
+% Symbols that occur in the quoted Lean statements.
+\DeclareUnicodeCharacter{2203}{\ensuremath{\exists}}
+\DeclareUnicodeCharacter{2200}{\ensuremath{\forall}}
+\DeclareUnicodeCharacter{2227}{\ensuremath{\wedge}}
+\DeclareUnicodeCharacter{2192}{\ensuremath{\to}}
+\DeclareUnicodeCharacter{2264}{\ensuremath{\le}}
+\DeclareUnicodeCharacter{2265}{\ensuremath{\ge}}
+\DeclareUnicodeCharacter{211D}{\ensuremath{\mathbb{R}}}
+\DeclareUnicodeCharacter{2115}{\ensuremath{\mathbb{N}}}
+\DeclareUnicodeCharacter{230A}{\ensuremath{\lfloor}}
+\DeclareUnicodeCharacter{230B}{\ensuremath{\rfloor}}
+\DeclareUnicodeCharacter{2080}{\ensuremath{{}_0}}
+\DeclareUnicodeCharacter{208A}{\ensuremath{{}_+}}
+\newtheorem{theorem}{Theorem}
+\newtheorem{corollary}[theorem]{Corollary}
+% Lemmas have their own counter. The Lean sources refer to Lemmas 1--7 by these numbers.
+\newtheorem{lemma}{Lemma}
+% Recurring notation.
+\newcommand{\Prob}{\mathbb{P}}
+\newcommand{\Exp}{\mathbb{E}}
+\DeclareMathOperator{\dens}{dens}
+\allowdisplaybreaks[2]
+\emergencystretch=1.4em
+\title{Connected graphs with at most \((6/5+c)n\) edges are \(K_3\)-good}
+\author{Adam McKenna\thanks{\texttt{adam@flounder.net}}}
+\date{December 29, 2026 (version 1.0.0)}
+\hypersetup{pdftitle={Connected graphs with at most (6/5+c)n edges are K3-good},
+ pdfauthor={Adam McKenna},bookmarksnumbered=true}
+\begin{document}
+\maketitle
+\begin{abstract}
+A connected graph \(G\) on \(n\) vertices satisfies \(R(K_3,G)\ge 2n-1\), and it is
+called \(K_3\)-good when equality holds. Burr, Erd\H{o}s, Faudree, Rousseau and Schelp
+asked for estimates of \(F(n)\), the largest \(q\) such that every connected graph with
+\(n\) vertices and at most \(q\) edges is good (Erd\H{o}s Problem~1182). We prove that
+there is an absolute constant \(c>0\) such that every connected graph with \(n\)
+vertices and at most \((6/5+c)n\) edges is good when \(n\) is large. The theorem is
+formalized in Lean~4 with mathlib, without additional hypotheses. It is not the
+strongest bound that has been announced: a later public manuscript (27 December 2026),
+neither refereed by a human nor formalized, states \(F(n)\ge\lfloor 5n/4\rfloor\) for
+large \(n\).
+\end{abstract}
+
+\noindent\textbf{2020 Mathematics Subject Classification.} Primary 05C55;
+secondary 05D10, 05D40.
+
+\noindent\textbf{Keywords.} Ramsey goodness, sparse graphs, triangle-free graphs,
+Erd\H{o}s problems, formal verification.
+
+\section{Introduction}\label{sec:intro}
+
+\subsection{The problem}
+For a graph \(G\), let \(R(K_3,G)\) be the least \(N\) such that every red/blue
+colouring of the edges of \(K_N\) contains a red triangle or a blue copy of \(G\), not
+necessarily induced. If \(G\) is connected with \(n\) vertices, then
+\(R(K_3,G)\ge 2n-1\): colour \(K_{2n-2}\) so that the red graph is the complete bipartite
+graph \(K_{n-1,n-1}\); there is no red triangle, and each component of the blue graph
+has \(n-1\) vertices. Call \(G\) \emph{good} if \(R(K_3,G)=2n-1\). Let \(f(n)\) be the
+largest number of edges of a good connected graph on \(n\) vertices, and let \(F(n)\) be
+the largest \(q\le\binom n2\) such that every connected graph with \(n\) vertices and at
+most \(q\) edges is good. Burr, Erd\H{o}s, Faudree, Rousseau and Schelp \cite{BEFRS}
+asked for estimates of \(f(n)\) and \(F(n)\), and in particular whether
+\(F(n)/n\to\infty\); see \cite{EP}.
+
+The order of magnitude of \(F(n)\) is linear, so that \(F(n)/n\) does not tend to
+infinity: the upper bound \(F(n)\le 84n\) for large \(n\) is due to Brandt \cite{Br}
+(recorded in \cite{EP}), and Theorem~5.1 of Nikiforov and Rousseau \cite{NR}, on random
+\(100\)-regular graphs, gives \(F(n)<50n\) for large \(n\). Smaller upper bounds have
+been claimed in unrefereed work of 2026: \(11n/2\) \cite{K,TU}, \(5.03n\) \cite{K},
+\((6-\delta)n\) \cite{Y}, and \(5n-1\) and \(\lfloor 99n/20\rfloor-1\) \cite{RP}. Brandt
+expects \(2n<F(n)<6n\). The constant in \(F(n)=\Theta(n)\) is not known. This paper
+concerns lower bounds for it. For \(f(n)\), the lower bound
+\(f(n)\gg n^{3/2}(\log n)^{1/2}\) is in \cite{BEFRS}, and matching upper bounds are
+claimed in \cite{Li,Gu}.
+
+\subsection{Result}
+\begin{theorem}\label{thm:main}
+There are absolute constants \(c>0\) and \(n_0\) such that every connected graph \(G\)
+with \(n\ge n_0\) vertices and at most \((6/5+c)\,n\) edges satisfies
+\(R(K_3,G)=2n-1\).
+\end{theorem}
+\begin{corollary}\label{cor:F}
+There is an absolute constant \(c>0\) such that \(F(n)\ge\lfloor(6/5+c)\,n\rfloor\) for
+all large \(n\).
+\end{corollary}
+Corollary~\ref{cor:F} is Theorem~\ref{thm:main} read through the definition of \(F\),
+since \(\lfloor(6/5+c)n\rfloor\le\binom n2\) for large \(n\). The constant \(n_0\) is not
+computed.
+
+\subsection{Earlier and concurrent lower bounds}
+Table~\ref{tab:bounds} lists the lower bounds for \(F(n)\) that we know, with the dates
+on which they were made public. The dates for 2026 are those of the repositories,
+deposits or submissions cited.
+
+\begin{table}[ht]
+\centering
+\small
+\begin{tabularx}{\textwidth}{@{}l>{\raggedright\arraybackslash}p{0.34\textwidth}
+  >{\raggedright\arraybackslash}X@{}}
+\toprule
+date & bound & source and status \\
+\midrule
+1980 & \(F(n)\ge(17n+1)/15\), \(n\ge4\) & Burr et al.\ \cite{BEFRS}; published \\
+2025 & \(F(n)\ge\lfloor(1+1/324)n\rfloor\), \(n\ge17\) & Fan and Lin \cite{FL},
+  case \(C_3\) (our specialization); preprint \\
+28 Sep.\ 2026 & \(F(n)\ge n+\lfloor(n-1)/6\rfloor\), \(n\ge4\) & Kataria \cite{K}; proof
+  repaired 4 Dec.; unrefereed \\
+2--4 Dec.\ 2026 & \(43F(n)\ge 51n-46\), \(n\ge4\) & Takeyama \cite{T}, after \(139/119\)
+  \cite{T1} and \(13/11\); Lean; unrefereed \\
+24 Dec.\ 2026 & \(F(n)\ge\lfloor(6/5+c)n\rfloor\), large \(n\) & this paper (date of
+  writing; not public then); Lean; no human review \\
+27 Dec.\ 2026 & \(F(n)\ge\lfloor 5n/4\rfloor\), large \(n\) & Seijo, with Claude
+  \cite{S}; hand proof; no human review; not formalized \\
+\bottomrule
+\end{tabularx}
+\caption{Lower bounds for \(F(n)\).}\label{tab:bounds}
+\end{table}
+
+We know of no source dated before 24 December 2026 that states a lower bound with
+slope \(6/5\) or more. A larger slope, \(5/4\), was announced three days later.
+For moderate \(n\) the bound of \cite{T}, valid for all \(n\ge4\), is the strongest
+explicit one in the table. A public project \cite{OMA} works towards \(2n<F(n)\),
+which would imply all of the bounds above; on 29 December 2026 each of its routes
+still had a step without a proof, as far as we could tell from its files.
+
+\subsection{The later claim of slope \texorpdfstring{\(5/4\)}{5/4}}\label{sec:seijo}
+The repository \cite{S} appeared on 27 December 2026. Its text was written by Claude
+Opus 5.6 at the request of Daniel Seijo, and states:
+\begin{quote}
+\emph{There is a number \(n_0\) such that for every \(n\ge n_0\) every connected graph
+\(G\) with \(n\) vertices and at most \(5n/4\) edges satisfies \(R(K_3,G)=2n-1\). Hence
+\(F(n)\ge\lfloor 5n/4\rfloor\) for every \(n\ge n_0\).}
+\end{quote}
+If correct, this implies Theorem~\ref{thm:main} with \(c=1/20\). We therefore do not
+claim the best known bound.
+
+\emph{Method.} After reductions close to those of Section~\ref{sec:core}, the vertices
+of degree at least three are placed in a largest independent set of the red graph. A
+set violating Hall's condition is shown to force all of its edges to cross one red edge;
+a random placement bounds the number of edges that can do so, simultaneously for all red
+edges; and connected blocks of constant size are placed at random on sets that have
+private common blue neighbours. Sidorenko's theorem \(R(K_3,J)\le 2e(J)+1\) for graphs
+without isolated vertices \cite{Sid} is used as a black box. No value of \(n_0\) is
+given; the proof needs \(n\) larger than \(2^{2016}\).
+
+\emph{Review status.} The authors state that no human mathematician has checked the
+proof, and it is not formalized. It was re-read by AI agents, including two readings
+published on a third-party site with the verdict ``verified'' \cite{EPD}. None of this
+is peer review.
+
+\emph{What we checked.} One AI reading, on 29 December 2026, of Lemmas 1--8 and both
+final cases of \cite{S} at commit \texttt{3df7bde}, including the numerical constants.
+We found no gap affecting the statement. We did not run the programs of \cite{S}, did
+not check the proof of the black-box theorem, and formalized nothing. This reading was
+not an adversarial audit, and we do not present the statement as established.
+
+\subsection{What is taken from others}
+Lemma~\ref{lem:reductions}(a),(b) and Lemma~\ref{lem:greedy} are Lemmas 1.3 and 1.2 of
+\cite{BEFRS}; Lemma~\ref{lem:reductions}(c), the removal of a pendant triangle, is Lemma~4
+of \cite{K}. Proofs are included because we use these statements for every order
+\(m\le n\) with the fixed host order \(2n-1\).
+
+The first step of the embedding argument is not new either. Placing the vertices of the
+core of degree at least three into a largest independent set of the red graph, averaging
+over the placements, and matching the vertices of degree two by K\"onig's or Hall's
+theorem already occurs in Takeyama's formal proof \cite{T1,T} (as also noted in
+\cite{S}). What we have not found elsewhere is the use made here of a failed matching:
+the graph \(E(U,D)\) on the positions, the dichotomy for its clique number
+(Lemma~\ref{lem:dichotomy}), and the second placement, into a neighbourhood in that
+graph (Section~\ref{sec:end}).
+
+Lemma~1.4 of \cite{BEFRS}, a bound \(5k\) on the order of a core of excess \(k\), fails
+for two triangles joined by an edge; Kataria found this and showed how to repair its use
+\cite{K}. We do not use that lemma.
+
+The literature searches behind this section (26 and 29 December 2026) were not
+exhaustive. In particular we did not have access to MathSciNet, and we did not obtain
+the original text of \cite{Br}. We make no claim of priority.
+
+\subsection{Outline}
+Let \(J\) be a triangle-free red graph on \(2n-1\) vertices whose complement does not
+contain \(G\). Section~\ref{sec:core} reduces \(G\) to a core \(H\) of minimum degree two
+whose vertices of degree two form an independent set \(S\); let \(B\) be the other
+vertices. The set \(B\) is placed at random in a largest independent set \(P\) of \(J\),
+where all pairs are blue. The vertices of \(S\) must then be matched to common blue
+neighbours of the images of their two neighbours. K\"onig's theorem turns the failure of
+this matching into a small set \(D\) of vertices outside \(P\) which, for most vertices
+of \(S\), contains all candidates. Averaging shows that most pairs of positions in \(P\)
+then have almost no common blue neighbour outside \(D\). The graph recording these pairs
+has clique number two unless \(|P|\) is close to \(4n/5\)
+(Section~\ref{sec:failure}), and in both cases a second placement leads to a
+contradiction (Section~\ref{sec:end}).
+
+\section{Conventions and reduction to a core}\label{sec:core}
+
+Throughout, \(n\) is large, \(N=2n-1\), and \(J\) is a triangle-free graph on \(N\)
+vertices, the \emph{red graph}. A graph \(H\) \emph{embeds} if the complement of \(J\)
+contains a copy of \(H\); a \emph{blue} pair is a pair of distinct vertices that are not
+adjacent in \(J\). Since \(J\) is triangle-free, neighbourhoods in \(J\) are
+independent. Hence, if \(p\) denotes the independence number of \(J\), every degree in
+\(J\) is at most \(p\).
+
+A constant \(\gamma>0\), small and absolute, is fixed at the end. The symbol
+\(O(\gamma)\) denotes a quantity of absolute value at most \(C\gamma\) with an absolute
+constant \(C\); all statements are for \(n\ge n_0(\gamma)\), so terms \(O(1/n)\) are
+absorbed. Finitely many strict numerical inequalities are used, so a suitable
+\(\gamma\) exists.
+
+To prove Theorem~\ref{thm:main} with \(c=\gamma\) we suppose for a contradiction that
+\(G\) is connected with \(n\) vertices and at most \(n+k_0\) edges, where
+\(k_0=(1/5+\gamma)n\), and that \(G\) does not embed in the complement of some
+triangle-free \(J\) on \(2n-1\) vertices.
+
+The \emph{excess} of a connected graph is the number of edges minus the number of
+vertices. A \emph{suspended path of length three} is a path \(u v_1 v_2 w\) on four
+distinct vertices in which \(v_1,v_2\) have degree two. A \emph{pendant triangle} is a
+triangle \(uab\) in which \(a,b\) have degree two.
+
+\begin{lemma}\label{lem:reductions}
+Let \(G'\) be a connected graph with \(m\le n\) vertices that does not embed. Then
+\(H'\) does not embed in each of the following cases:
+\begin{enumerate}[label=\textup{(\alph*)}]
+\item \(H'=G'-x\), where \(x\) has degree one;
+\item \(H'\) arises from \(G'\) by replacing a suspended path \(uv_1v_2w\) by \(uvw\);
+\item \(H'=G'-\{a,b\}\), where \(uab\) is a pendant triangle and \(m\ge4\).
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+Since \(G'\) does not embed, \(J\) has no independent set of size \(m\), and so all
+degrees in \(J\) are at most \(m-1\). Suppose that \(H'\) embeds; we write
+\(u,v,w,\dots\) also for the images, and let \(X\) be the set of vertices of \(J\) outside
+the copy of \(H'\).
+
+(a) Here \(|X|=2n-1-(m-1)\ge m\). The image of the neighbour of \(x\) has degree at most
+\(m-1\) in \(J\), so some vertex of \(X\) is blue to it, and \(G'\) embeds.
+
+(b) Here \(m\ge4\) and \(|X|=2n-m\ge m\). Let \(X_R\) and \(X_B\) be the sets of red and
+blue neighbours of \(v\) in \(X\). If some \(x\in X_B\) is blue to \(u\), then \(uxvw\) is a
+blue path and \(G'\) embeds (\(v_1\mapsto x\), \(v_2\mapsto v\)). So every vertex of
+\(X_B\) is red to \(u\), and in the same way to \(w\). Hence \(X_R\) and \(X_B\) are
+independent in \(J\). As \(|X|\ge m\), the set \(X\) is not independent, so there is a red
+edge between \(X_R\) and \(X_B\). A vertex \(x\in X_R\) with a red neighbour in \(X_B\) is
+blue to \(u\) and to \(w\), since \(J\) has no triangle. Two such vertices \(x,x'\) are
+blue to each other, and then \(uxx'w\) gives an embedding of \(G'\). So exactly one
+\(x_0\in X_R\) has red neighbours in \(X_B\), and \(Q=X-x_0\) is independent in \(J\).
+Hence \(|Q|\le m-1\); as \(|Q|=|X|-1\ge m-1\), we get \(|Q|=m-1\ge3\). Within \(Q\), the
+vertex \(x_0\) is blue to all of \(X_R-x_0\), and \(v\) is blue to all of \(X_B\); so one
+of \(x_0,v\) is blue to at least two vertices of \(Q\). Put \(v_1\) on that vertex, the
+two neighbours of \(v_1\) on two of its blue neighbours in \(Q\), and the rest of \(G'\)
+on the rest of \(Q\). Thus \(G'\) embeds, a contradiction.
+
+(c) Here \(|X|=2n-1-(m-2)\ge m+1\). Let \(X_R\) and \(X_B\) be the sets of red and blue
+neighbours of \(u\) in \(X\). A blue pair inside \(X_B\) gives an embedding of \(G'\). So
+\(X_B\) is a red clique, whence \(|X_B|\le2\) and \(|X_R|\ge m-1\). As \(X_R\) is
+independent in \(J\), we get \(|X_R|=m-1\) and \(X_B=\{y_1,y_2\}\) with \(y_1y_2\) red. If
+some \(y_i\) is blue to two vertices \(r,r'\) of \(X_R\), embed \(G'-a\) in \(X_R\) with
+\(u\mapsto r\) and \(b\mapsto r'\), and put \(a\) on \(y_i\). Otherwise each \(y_i\) is red to
+at least \(m-2\) of the \(m-1\) vertices of \(X_R\); as \(2(m-2)>m-1\), some \(r\in X_R\) is
+red to both, and \(ry_1y_2\) is a red triangle.
+\end{proof}
+
+Apply (a), (b) and (c) to \(G\) as long as possible, using (c) only when the order is at
+least four. The graph stays connected; (a) and (b) preserve the excess, and (c) lowers
+it by one. Let \(H\) be the last graph. It does not embed, it has \(\ell\le n\) vertices,
+and its excess \(k\) is at most \(k_0\). If \(k=-1\), then \(H\) is a tree without a vertex
+of degree one, hence a single vertex, which embeds. If \(k=0\), then \(H\) is a cycle
+without a suspended path of length three, hence a triangle, which embeds because
+\(R(3,3)=6\le 2n-1\). Therefore \(k\ge1\). Then \(\ell\ge4\), the minimum degree of \(H\) is
+at least two, and \(H\) has no pendant triangle and no suspended path of length three.
+
+Let \(S\) be the set of vertices of \(H\) of degree two, \(B\) the set of the other
+vertices, \(s=|S|\) and \(h=|B|\), so that \(\ell=h+s\). The set \(S\) is independent in
+\(H\): let \(x,y\in S\) be adjacent, \(x'\) the other neighbour of \(x\) and \(y'\) the other
+neighbour of \(y\). If \(x'=y'\), then \(x'xy\) is a pendant triangle, and otherwise
+\(x'xyy'\) is a suspended path of length three. Consequently each \(v\in S\) has two
+distinct neighbours \(v^{(1)},v^{(2)}\), both in \(B\). Moreover
+\(\sum_{b\in B}(\deg b-2)=2k\) with every summand positive, so that
+\begin{equation}
+h\le 2k\le(2/5+2\gamma)\,n,
+\end{equation}
+and \(2s\le\sum_{b\in B}\deg b=2k+2h\), so that
+\begin{equation}
+s\le h+k\quad\text{and}\quad h\ge(\ell-k)/2.
+\end{equation}
+
+Let \(p\) be the independence number of \(J\) and \(P\) an independent set of \(J\) of
+size \(p\). As \(H\) does not embed, \(p\le\ell-1\).
+
+\begin{lemma}\label{lem:greedy}
+If \(M\) is a graph with \(m\) vertices and \(q\) edges and \(J'\) is a triangle-free graph
+with at least \(m+2q\) vertices, then the complement of \(J'\) contains a copy of \(M\).
+\end{lemma}
+\begin{proof}
+Induction on \(m\), the case \(m=1\) being clear. Let \(x\) have minimum degree
+\(d\le 2q/m\). By induction \(M-x\) embeds. If some degree in \(J'\) is at least \(m\), then
+\(M\) embeds in an independent set. Otherwise there are at least
+\(m+2q-(m-1)=2q+1\) vertices outside the copy of \(M-x\), and at most \(d(m-1)\le 2q\) of
+them are red to the image of a neighbour of \(x\).
+\end{proof}
+
+\begin{lemma}\label{lem:alpha}
+\(2p\ge 2n-\ell\).
+\end{lemma}
+\begin{proof}
+Suppose \(2p\le 2n-\ell-1\). The graph \(H[B]\) has \(h\) vertices and
+\(\ell+k-2s=h+k-s\) edges, and \(h+2(h+k-s)\le 3h+2k\le 8k\le 2n-1\). So \(H[B]\) embeds by
+Lemma~\ref{lem:greedy}. Add the vertices of \(S\) one at a time. At each step at most
+\(\ell-1\) vertices of \(J\) are used, so at least \(2n-\ell\) are free, and at most
+\(2p<2n-\ell\) vertices are red to the image of \(v^{(1)}\) or of \(v^{(2)}\). So \(H\)
+embeds, a contradiction.
+\end{proof}
+
+Put \(t=\ell-p\ge1\) and normalize: \(\lambda=\ell/n\le1\), \(\pi=p/n\),
+\(\tau=t/n=\lambda-\pi\). By Lemma~\ref{lem:alpha}, \(\pi\ge 1-\lambda/2\ge1/2\); hence
+\begin{equation}
+\tau\le 3\lambda/2-1,
+\end{equation}
+and \(\lambda>2/3\) because \(\tau>0\). By (1), \(p>h\). By (2), \(h\ge n/5\).
+
+Put \(K=\lceil 1/\gamma\rceil+1\). Call \(b\in B\) a \emph{hub} if \(\deg b>K\), let \(h_1\)
+be the number of hubs and \(\Sigma\) the sum of their degrees. Let \(S'\) be the set of
+\(v\in S\) with no hub neighbour, \(s'=|S'|\) and \(\sigma=s'/n\). By (1),
+\((K-1)h_1\le 2k\), so \(h_1\le\gamma n\), and the number of vertices of \(B\) that are not
+hubs is at most \(2k-(\Sigma-2h_1)\). Hence
+\(s'\ge s-\Sigma=\ell-h-\Sigma\ge\ell-2k-3h_1\), and therefore
+\begin{equation}
+\sigma\ge\lambda-2/5-5\gamma\ge 1/4.
+\end{equation}
+
+\section{Placements and failure sets}\label{sec:failure}
+
+Let \(O=V(J)-P\), so \(|O|=2n-1-p\). For \(u\in P\) let \(A(u)\) be the set of vertices of
+\(O\) that are blue to \(u\). Then \(|O-A(u)|\le p\), so
+\begin{equation}
+|A(u)|\ge 2n-1-2p.
+\end{equation}
+
+Let \(\varphi\colon B\to P\) be an injection. Suppose that there are \(t\) vertices
+\(v\in S\) and distinct vertices \(z_v\in O\) with
+\(z_v\in A(\varphi(v^{(1)}))\cap A(\varphi(v^{(2)}))\). Put these \(t\) vertices on the
+\(z_v\), and the other \(s-t=p-h\) vertices of \(S\) bijectively on \(P-\varphi(B)\). As \(P\)
+is independent in \(J\) and \(S\) is independent in \(H\), this embeds \(H\). So there is no
+such system. By K\"onig's theorem \cite[Ch.~2]{D}, applied to the bipartite graph
+between \(S\) and \(O\) in which \(v\) and \(z\) are joined when
+\(z\in A(\varphi(v^{(1)}))\cap A(\varphi(v^{(2)}))\), there is a vertex cover with at most
+\(t-1\) vertices. Let \(D\) be its part in \(O\). Then:
+\begin{equation}
+\parbox{0.85\textwidth}{\(|D|\le t-1\), and at most \(t-1-|D|\) vertices \(v\in S\) satisfy
+\(A(\varphi(v^{(1)}))\cap A(\varphi(v^{(2)}))\not\subseteq D\).}
+\end{equation}
+
+For \(U\subseteq P\) and \(D\subseteq O\) let \(E(U,D)\) be the graph on \(U\) in which
+distinct \(u,w\) are adjacent when \(|(A(u)\cap A(w))-D|<\gamma n\). Its \emph{density}
+\(\dens E\) is its number of edges divided by \(\binom{|U|}{2}\).
+
+\begin{lemma}\label{lem:random}
+Let \(U\subseteq P\) with \(|U|\ge h\), and let \(j\) be a fixed integer. For
+\(z=(z_1,\dots,z_j)\in O^j\) let \(g(z)\) be the proportion of the pairs
+\(\{u,w\}\subseteq U\) for which some \(z_i\) lies in \(A(u)\cap A(w)\). For
+\(n\ge n_0(\gamma,j)\) there is an injection \(\varphi\colon B\to U\) such that for every
+\(z\in O^j\) the number \(Y(z)\) of \(v\in S'\) for which some \(z_i\) lies in
+\(A(\varphi(v^{(1)}))\cap A(\varphi(v^{(2)}))\) satisfies \(Y(z)\ge s'g(z)-\gamma n\).
+\end{lemma}
+\begin{proof}
+Choose \(\varphi\) uniformly at random. For \(v\in S'\) the pair
+\(\{\varphi(v^{(1)}),\varphi(v^{(2)})\}\) is a uniformly random \(2\)-subset of \(U\), so
+\(\Exp\,Y(z)=s'g(z)\). Reveal the values \(\varphi(b)\), \(b\in B\), one at a time. Given the
+earlier values, the completions in which the next value is \(c\) are in bijection with
+those in which it is \(c'\), by composing \(\varphi\) with the transposition of \(c\) and
+\(c'\); this changes \(\varphi\) on at most two elements of \(B\). A change at a hub does not
+affect \(Y(z)\), and a change at a vertex of \(B\) that is not a hub affects at most \(K\)
+elements of \(S'\). So the martingale differences are at most \(2K\), and the
+Azuma--Hoeffding inequality \cite{Az,Ho} gives
+\[
+ \Prob\bigl(Y(z)<s'g(z)-\gamma n\bigr)\le\exp\Bigl(-\frac{\gamma^2n^2}{8hK^2}\Bigr)
+ \le\exp\Bigl(-\frac{\gamma^2 n}{8K^2}\Bigr).
+\]
+There are at most \((2n)^j\) choices of \(z\).
+\end{proof}
+
+\begin{lemma}\label{lem:failure}
+Let \(U\subseteq P\) with \(|U|\ge h\). There is \(D\subseteq O\) with \(|D|\le t-1\) such that,
+with \(\delta=|D|/n\) and \(E=E(U,D)\),
+\begin{enumerate}[label=\textup{(F\arabic*)}]
+\item \(1-\dens E\le(\tau-\delta)/\sigma+O(\gamma)\);
+\item \(E\) has an edge, and \(\delta\ge 2-3\pi-O(\gamma)\);
+\item if \(E\) has a clique with \(r\) vertices, then
+\(r(2-2\pi-\delta)\le 2-\pi-\delta+r^2\gamma\).
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+Let \(j=\lceil(2/\gamma)\ln(1/\gamma)\rceil\), take \(\varphi\) from Lemma~\ref{lem:random}
+and \(D\) from (6). The set \(O-D\) is not empty, since
+\(|O|-|D|\ge 2n-1-p-(t-1)=2n-\ell\). Choose \(z_1,\dots,z_j\) independently and uniformly
+from \(O-D\). If \(\{u,w\}\subseteq U\) is not an edge of \(E\), the probability that no
+\(z_i\) lies in \(A(u)\cap A(w)\) is at most
+\((1-\gamma n/|O|)^j\le(1-\gamma/2)^j\le\gamma\). So some \(z\in(O-D)^j\) satisfies
+\(g(z)\ge(1-\gamma)(1-\dens E)\). Every \(v\) counted by \(Y(z)\) satisfies
+\(A(\varphi(v^{(1)}))\cap A(\varphi(v^{(2)}))\not\subseteq D\). By (6) and
+Lemma~\ref{lem:random},
+\[
+ t-1-|D|\ge Y(z)\ge(1-\gamma)(1-\dens E)\,s'-\gamma n .
+\]
+Divide by \((1-\gamma)s'\) and use \(\sigma\ge1/4\) to obtain (F1).
+
+(F2) If \(E\) has no edge, then (F1) gives \(1\le\tau/\sigma+O(\gamma)\). By (3) and (4),
+\(\tau\le 3\lambda/2-1\le(5/6)(\lambda-2/5)\), the last inequality being
+\(\lambda\le1\); so \(\tau/\sigma\le 5/6+O(\gamma)\), a contradiction. If \(uw\) is an
+edge, then by (5)
+\[
+ |O|-2p\le|A(u)\cap A(w)|<|D|+\gamma n .
+\]
+
+(F3) Let \(u_1,\dots,u_r\) be a clique. The sets \(A(u_i)-D\) lie in \(O-D\), each has at
+least \(|O|-|D|-p\) elements, and any two meet in fewer than \(\gamma n\) elements.
+Hence \(r(|O|-|D|-p)\le|O|-|D|+\binom r2\gamma n\). Divide by \(n\).
+\end{proof}
+
+\begin{lemma}\label{lem:tau}
+\(\tau\ge 1/20\).
+\end{lemma}
+\begin{proof}
+Let \(Z\) be the set of \(z\in O\) that are red to more than \(p/2\) vertices of \(P\). Two
+vertices of \(Z\) have a common red neighbour in \(P\), so they are not adjacent in
+\(J\). Thus \(Z\) is independent, \(|Z|\le p\), and
+\(|O-Z|\ge 2n-1-2p\ge 2t-1\ge t\), because \(p=\ell-t\le n-t\). Take \(\varphi\) from
+Lemma~\ref{lem:random} with \(U=P\) and \(j=1\), and \(D\) from (6). As \(|D|<t\), there is
+\(z\in O-Z-D\). At least \(p/2\) vertices of \(P\) are blue to \(z\), so
+\(g(z)\ge\frac14(p-2)/(p-1)\), and by (6)
+\[
+ t-1\ge Y(z)\ge s'/4-O(1)-\gamma n\ge n/16-O(1)-\gamma n>n/20 .\qedhere
+\]
+\end{proof}
+
+\begin{lemma}\label{lem:dichotomy}
+Let \(U\subseteq P\) with \(|U|\ge h\), let \(D,\delta,E\) be as in Lemma~\ref{lem:failure},
+and let \(\omega\) be the clique number of \(E\). Then one of the following holds.
+\begin{enumerate}[label=\textup{(\alph*)}]
+\item \(\omega=2\) and \(\delta\le\lambda-\pi-\sigma/2+O(\gamma)\); in particular
+\(\pi+\delta\le\lambda/2+1/5+O(\gamma)\le 7/10+O(\gamma)\).
+\item \(\omega\ge3\), \(\delta\le O(\gamma)\) and \(|\pi-4/5|\le O(\gamma)\).
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+By (F2), \(\omega\ge2\). Since \(\delta\le\tau\) and \(\lambda\le1\), Lemma~\ref{lem:tau} gives
+\[
+ 2-2\pi-\delta\ge 2-\pi-\lambda\ge 1-\pi\ge\tau\ge1/20 .
+\]
+So (F3) with \(r=40\) would give \(2\le 3/2+1600\gamma\), which is false; hence
+\(\omega<40\). By Tur\'an's theorem \cite[Ch.~7]{D},
+\(\dens E\le(1-1/\omega)\,|U|/(|U|-1)\), and \(|U|\ge h\ge n/5\); so (F1) gives
+\begin{equation}
+1/\omega\le(\tau-\delta)/\sigma+O(\gamma).
+\end{equation}
+If \(\omega=2\), then \(\delta\le\tau-\sigma/2+O(\gamma)\), and (4) gives (a).
+
+Let \(\omega\ge3\) and put \(x=1-\pi\), so that \(x\ge\tau\ge1/20\) and
+\(0\le\delta\le\tau\le x\). Then (F3) with \(r=3\) gives \(4-5\pi-2\delta\le 9\gamma\), that is,
+\begin{equation}
+x\le 1/5+2\delta/5+O(\gamma).
+\end{equation}
+(F3) with \(r=\omega<40\), together with (7) and \(2-\pi-\delta\ge 2-\lambda\ge1\), gives
+\((\tau-\delta)/\sigma\ge(2-2\pi-\delta)/(2-\pi-\delta)-O(\gamma)\). With (4) and
+\(\tau=\lambda-\pi\) this yields
+\[
+ \Phi(\lambda):=(\lambda-\pi-\delta)(2-\pi-\delta)-(\lambda-2/5)(2-2\pi-\delta)\ge -O(\gamma).
+\]
+The derivative of \(\Phi\) in \(\lambda\) is \(\pi>0\), so \(\Phi(1)\ge-O(\gamma)\). Here
+\[
+ \Phi(1)=(x-\delta)(1+x-\delta)-\tfrac35(2x-\delta)
+ =x(x-\tfrac15)-2x\delta-\tfrac25\delta+\delta^2 .
+\]
+By (8), \(x(x-1/5)\le(2/5)x\delta+O(\gamma)\), so
+\[
+ \Phi(1)\le-\delta\bigl(\tfrac25+\tfrac85x-\delta\bigr)+O(\gamma)
+ \le-\tfrac25\delta+O(\gamma),
+\]
+where the last step uses \(\delta\le x\). Hence \(\delta\le O(\gamma)\). Then
+\(x(x-1/5)\ge-O(\gamma)\) with \(x\ge1/20\) gives \(x\ge1/5-O(\gamma)\), and (8) gives
+\(x\le1/5+O(\gamma)\).
+\end{proof}
+
+\section{Proof of Theorem~\ref{thm:main}}\label{sec:end}
+
+Apply Lemma~\ref{lem:failure} with \(U=P\), and let \(D_1,\delta_1,E_1\) be the result. Let
+\(v\in P\) have maximum degree in \(E_1\), and let \(X\) be its neighbourhood in \(E_1\).
+Then
+\begin{equation}
+|X|\ge(\dens E_1)(p-1)\ge\bigl(1-(\tau-\delta_1)/\sigma-O(\gamma)\bigr)\,p .
+\end{equation}
+For \(u\in X\) the set \((A(u)\cap A(v))-D_1\) has fewer than \(\gamma n\) elements. So all
+but fewer than \(\gamma n\) elements of \(A(u)\) lie in the set
+\begin{equation}
+T:=(O-A(v))\cup D_1,\qquad |T|\le p+|D_1| .
+\end{equation}
+
+\paragraph{Case (b) of Lemma~\ref{lem:dichotomy} for \(E_1\).}
+Here \(\pi=4/5+O(\gamma)\) and \(\delta_1=O(\gamma)\). As
+\((\lambda-4/5)/(\lambda-2/5)\le1/3\) for \(\lambda\le1\), we have
+\((\tau-\delta_1)/\sigma\le1/3+O(\gamma)\), and (9) gives
+\[
+ |X|\ge(8/15-O(\gamma))\,n>(2/5+2\gamma)\,n\ge h .
+\]
+Apply Lemma~\ref{lem:failure} with \(U=X\), and let \(D_2,\delta_2,E_2\) be the result.
+Since \(\pi>7/10+O(\gamma)\), Lemma~\ref{lem:dichotomy} gives case (b) for \(E_2\): there
+is a triangle \(u_1u_2u_3\) in \(E_2\), and \(\delta_2=O(\gamma)\). The three sets
+\((A(u_i)\cap T)-D_2\) pairwise meet in fewer than \(\gamma n\) elements, and by (5) and
+(10) each has at least \(2n-1-2p-|D_2|-\gamma n\) elements. So
+\(3(2-2\pi-\delta_2)\le\pi+\delta_1+O(\gamma)\), that is, \(6/5\le4/5+O(\gamma)\), a
+contradiction.
+
+\paragraph{Case (a) for \(E_1\).}
+Now \(\pi+\delta_1\le7/10+O(\gamma)\). In particular \(\pi\le7/10+O(\gamma)\), so for
+every \(U\) case (b) of Lemma~\ref{lem:dichotomy} is excluded. If \(|X|\ge h\), let
+\(U\subseteq X\) be a set of size \(h\); otherwise let \(U\) be a set of size \(h\) with
+\(X\subseteq U\subseteq P\). Apply Lemma~\ref{lem:failure} with this \(U\), and let
+\(D_2,\delta_2,E_2\) be the result. By Lemma~\ref{lem:dichotomy}, the clique number of
+\(E_2\) is \(2\) and \(\pi+\delta_2\le7/10+O(\gamma)\).
+
+\emph{The set \(X\cap U\) is independent in \(E_2\).} Let \(u,w\in X\cap U\) be adjacent in
+\(E_2\). By (10), \(|A(u)\cup A(w)|\le p+|D_1|+2\gamma n\), and
+\(|A(u)\cap A(w)|<|D_2|+\gamma n\). With (5) this gives
+\(2(2-2\pi)\le\pi+\delta_1+\delta_2+O(\gamma)\), so
+\[
+ 4\le3\pi+(\pi+\delta_1)+(\pi+\delta_2)+O(\gamma)\le\tfrac{21}{10}+\tfrac{14}{10}+O(\gamma),
+\]
+which is false.
+
+If \(|X|\ge h\), then \(E_2\) has no edge, contrary to (F2). So \(|X|<h\). Put
+\(\xi=|X|/h<1\).
+
+\emph{A lower bound for the densities.} By (F1) and (F2), for \(i=1,2\),
+\(1-\dens E_i\le(\lambda-c)/\sigma+O(\gamma)\) with \(c=\max(\pi,2-2\pi)\ge2/3\). Since
+\(c>2/5\), the quotient \((\lambda-c)/(\lambda-2/5)\) increases with \(\lambda\le1\). So
+\begin{equation}
+\dens E_i\ge g-O(\gamma),\qquad g=1-\tfrac53(1-c)=(5c-2)/3\ge 4/9 .
+\end{equation}
+
+\emph{A lower bound for \(\xi\).} By (9), (11) and (1),
+\(\xi\ge g\pi/(2/5)-O(\gamma)=\tfrac52g\pi-O(\gamma)\). We claim that
+\(g\pi\ge8/27\). If \(\pi\ge2/3\), then \(c=\pi\) and \(g\pi\ge(4/9)(2/3)\). If
+\(1/2\le\pi\le2/3\), then \(g\pi=(8\pi-10\pi^2)/3\) is concave in \(\pi\), with the values
+\(1/2\) at \(\pi=1/2\) and \(8/27\) at \(\pi=2/3\). So
+\(\xi\ge20/27-O(\gamma)>1/2\).
+
+\emph{Conclusion.} The graph \(E_2\) is triangle-free. Let \(a\ge|X|\) be its independence
+number. Its degrees are at most \(a\), and every edge meets the complement of a largest
+independent set, so \(E_2\) has at most \(a(h-a)\le|X|(h-|X|)\) edges, the last inequality
+because \(a\ge|X|\ge h/2\). Therefore
+\[
+ \dens E_2\le 2\xi(1-\xi)+O(1/n)\le 2\cdot\frac{20}{27}\cdot\frac7{27}+O(\gamma)
+ =\frac{280}{729}+O(\gamma)<0.385
+\]
+for small \(\gamma\), while (11) gives \(\dens E_2\ge 4/9-O(\gamma)>0.444-O(\gamma)\).
+This contradiction proves Theorem~\ref{thm:main}. \qed
+
+\section{The Lean formalization}\label{sec:lean}
+
+Theorem~\ref{thm:main} and Corollary~\ref{cor:F} are formalized in Lean~4
+\cite{Lean} (version 4.37.0) with mathlib \cite{Mathlib} (version 4.37.0), in the
+repository \url{https://github.com/mysticflounder/erdos-1182}.
+
+\paragraph{What is checked.}
+The declarations \texttt{Erdos1182.main} and \texttt{Erdos1182.floor\_le\_F} are the
+statements of Theorem~\ref{thm:main} and Corollary~\ref{cor:F}:
+\begin{quote}\small
+\begin{verbatim}
+theorem Erdos1182.main :
+  ∃ c : ℝ, 0 < c ∧ ∃ n₀ : ℕ, ∀ n ≥ n₀, ∀ G : SimpleGraph (Fin n),
+    G.Connected → (G.edgeSet.ncard : ℝ) ≤ (6 / 5 + c) * n → IsGood G
+
+theorem Erdos1182.floor_le_F :
+  ∃ c : ℝ, 0 < c ∧ ∃ n₀ : ℕ, ∀ n ≥ n₀, ⌊(6 / 5 + c) * (n : ℝ)⌋₊ ≤ F n
+\end{verbatim}
+\end{quote}
+Neither has a hypothesis beyond those shown. The project contains no \texttt{sorry} and
+no \texttt{native\_decide}, and the two theorems depend only on the axioms
+\texttt{propext}, \texttt{Classical.choice} and \texttt{Quot.sound}. Tur\'an's theorem
+and Hall's theorem are taken from mathlib (the use of K\"onig's theorem above follows
+from Hall's theorem), and the concentration bound of Lemma~\ref{lem:random} is proved
+directly. Where this paper writes \(O(\gamma)\), the formal proof has explicit
+constants; its witness for \(c\) is \(10^{-8}\), a value that the statement of the theorem
+does not record and that we have not tried to improve.
+
+The file \texttt{comparator/Headline/Challenge.lean} imports mathlib only and contains
+every definition and both statements (with proofs omitted). The
+\texttt{leanprover/comparator} tool checks that these agree with the ones that are
+proved, and rechecks the proofs with the Lean kernel and with the independent kernel
+\texttt{nanoda}. In the definitions, \(R(K_3,G)\) is the infimum of the set of admissible
+\(N\) (which would be \(0\) for an empty set, so that this convention cannot make a graph
+good), and \(F(n)\) carries the bound \(q\le\binom n2\) used in Section~\ref{sec:intro}.
+
+\paragraph{Correspondence.}
+\begin{center}\small
+\begin{tabular}{@{}ll@{}}
+\toprule
+this paper & Lean (namespace \texttt{Erdos1182}) \\
+\midrule
+Lemma~\ref{lem:reductions}(a), (b), (c) & \texttt{lemma1a}, \texttt{lemma1b}, \texttt{lemma1c} \\
+the reduction to a core & \texttt{exists\_core} \\
+Lemmas~\ref{lem:greedy} and \ref{lem:alpha} & \texttt{lemma2}, \texttt{lemma3} \\
+display (6) & \texttt{display6} \\
+Lemma~\ref{lem:random} & \texttt{lemma4} \\
+Lemmas~\ref{lem:failure}--\ref{lem:dichotomy} and Section~\ref{sec:end} &
+  \texttt{core\_embeds}; \texttt{Failure.lean}, \texttt{Contradiction.lean},
+  \texttt{Core.lean} \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\paragraph{What is not checked.}
+Lean checks the formal proofs; that the definitions express the problem is for the
+reader to judge from \texttt{Challenge.lean}. The text of this paper is not itself
+checked, and the formal proof differs from it in the way constants are handled. No
+upper bound for \(F\), nothing about \(f\), and no statement from the literature discussed
+in Section~\ref{sec:intro} is formalized, in particular not the bound of \cite{S}.
+
+\section{How this work was produced and checked}\label{sec:production}
+
+The mathematics, the Lean development and this text were written by AI agents
+(Anthropic Claude models). The proof was found and written on 24 December 2026, during a
+pass over open problems from \cite{EP}. An AI referee from the same model family then
+read it line by line, checked identities and small cases by computer, and confirmed it;
+it could not search the web, and left novelty open. The formalization was written on
+26 December 2026, and this paper on 29 December 2026. The Lean kernel, and in the
+comparator run also \texttt{nanoda}, check the formal proofs. No human has peer reviewed
+the proof, the formalization or this paper.
+
+\begin{thebibliography}{99}
+\bibitem{Az}
+K.~Azuma,
+\href{https://doi.org/10.2748/tmj/1178243286}{\emph{Weighted sums of certain dependent
+random variables}},
+Tohoku Math. J. (2) \textbf{19} (1967), 357--367.
+
+\bibitem{BEFRS}
+S.~A.~Burr, P.~Erd\H{o}s, R.~J.~Faudree, C.~C.~Rousseau and R.~H.~Schelp,
+\emph{An extremal problem in generalized Ramsey theory},
+Ars Combin. \textbf{10} (1980), 193--203.
+
+\bibitem{EP}
+T.~F.~Bloom,
+\href{https://www.erdosproblems.com/1182}{\emph{Erd\H{o}s Problem \#1182}},
+accessed 29 December 2026.
+
+\bibitem{Br}
+S.~Brandt,
+\emph{Expanding graphs and Ramsey numbers},
+preprint A 96--24, Freie Universit\"at Berlin, 1996.
+
+\bibitem{D}
+R.~Diestel,
+\href{https://doi.org/10.1007/978-3-662-53622-3}{\emph{Graph Theory}},
+5th ed., Graduate Texts in Mathematics 173, Springer, 2017.
+
+\bibitem{EPD}
+Erd\H{o}s Problem a Day,
+\href{https://erdosproblemaday.com/submission/fc10s4}{\emph{Submission on Erd\H{o}s
+\#1182}}, reviewed 27 December 2026.
+
+\bibitem{FL}
+C.~Fan and Q.~Lin,
+\emph{Asymptotically optimal Ramsey goodness of sparse graphs versus odd cycles and
+paths},
+\href{https://arxiv.org/abs/2507.11835}{arXiv:2507.11835}, 2025.
+
+\bibitem{Gu}
+Q.~Gu,
+\href{https://doi.org/10.5281/zenodo.22697302}{\emph{Minimum Ramsey numbers for graphs
+with a prescribed number of edges}},
+manuscript, Zenodo, 2026.
+
+\bibitem{Ho}
+W.~Hoeffding,
+\href{https://doi.org/10.1080/01621459.1963.10500830}{\emph{Probability inequalities for
+sums of bounded random variables}},
+J. Amer. Statist. Assoc. \textbf{58} (1963), 13--30.
+
+\bibitem{K}
+P.~Kataria,
+\href{https://github.com/Sovi11/erdos-1182}{\emph{Two remarks on a Ramsey goodness
+problem of Burr, Erd\H{o}s, Faudree, Rousseau and Schelp}},
+version~2, 4 December 2026.
+
+\bibitem{Li}
+Liesegang,
+\href{https://github.com/Liesegang/erdos-1182-lean}{\emph{Erd\H{o}s Problem 1182, Lean
+formalization}},
+2026.
+
+\bibitem{Mathlib}
+The mathlib Community,
+\href{https://doi.org/10.1145/3372885.3373824}{\emph{The Lean mathematical library}},
+in: Proc. 9th ACM SIGPLAN International Conference on Certified Programs and Proofs,
+2020, pp.~367--381.
+
+\bibitem{Lean}
+L.~de~Moura and S.~Ullrich,
+\href{https://doi.org/10.1007/978-3-030-79876-5_37}{\emph{The Lean 4 theorem prover and
+programming language}},
+in: Automated Deduction -- CADE 28, Lecture Notes in Computer Science, Springer, 2021,
+pp.~625--635.
+
+\bibitem{NR}
+V.~Nikiforov and C.~C.~Rousseau,
+\href{https://doi.org/10.1007/s00493-009-2409-2}{\emph{Ramsey goodness and beyond}},
+Combinatorica \textbf{29} (2009), 227--262;
+\href{https://arxiv.org/abs/math/0703653}{arXiv:math/0703653}.
+
+\bibitem{OMA}
+Open Math Agents,
+\href{https://github.com/lefttosolve2/open-math-agents}{\emph{open-math-agents}},
+repository, state of 29 December 2026.
+
+\bibitem{RP}
+rpinho,
+\href{https://github.com/rpinho/math}{\emph{math}}, repository, directories
+\texttt{erdos/1182} and \texttt{erdos/1182-495}, 2026.
+
+\bibitem{S}
+D.~Seijo (repository \texttt{palmentropyc/erdos-1182}),
+\href{https://github.com/palmentropyc/erdos-1182}{\emph{Erd\H{o}s problem 1182:
+\(F(n)\ge\lfloor 5n/4\rfloor\) for all large \(n\)}},
+text written by Claude Opus 5.6, commit \texttt{3df7bde}, 27 December 2026.
+
+\bibitem{Sid}
+A.~F.~Sidorenko,
+\href{https://doi.org/10.1006/jctb.1993.1036}{\emph{The Ramsey number of an \(N\)-edge
+graph versus triangle is at most \(2N+1\)}},
+J. Combin. Theory Ser. B \textbf{58} (1993), 185--196.
+
+\bibitem{T1}
+K.~Takeyama,
+\href{https://doi.org/10.5281/zenodo.24733974}{\emph{Improving the lower bound on
+Erd\H{o}s Problem \#1182: \(F(n)\ge(139/119)n-O(1)>(7/6)n\) in pure Lean 4}},
+version 1.0.0, Zenodo, 2 December 2026.
+
+\bibitem{T}
+K.~Takeyama,
+\href{https://doi.org/10.5281/zenodo.24808740}{\emph{Improving the lower bound on
+Erd\H{o}s Problem \#1182: \(43F(n)\ge51n-46\) \((c=43/4)\) in pure Lean 4}},
+version 3.0.0, Zenodo, 4 December 2026.
+
+\bibitem{TU}
+K.~Takeyama,
+\href{https://doi.org/10.5281/zenodo.24689762}{\emph{Improving the upper bound on
+Erd\H{o}s Problem \#1182: \(F(n)<(11/2)n\) via balanced \(C_5\)-blowup avoidance in
+random 11-regular graphs}},
+Zenodo, 2026.
+
+\bibitem{Y}
+Y.~Yu,
+\href{https://doi.org/10.5281/zenodo.24703486}{\emph{Erd\H{o}s Problem 1182
+(Ramsey numbers \(R(K_3,G)\) of sparse connected graphs): an upper bound
+\(F(n)<(6-\delta)n\) for all large \(n\)}},
+Zenodo, 2026.
+\end{thebibliography}
+\end{document}

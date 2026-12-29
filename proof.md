@@ -1,9 +1,16 @@
 # Erdős problem 1182: connected graphs with at most (6/5 + c)n edges are K₃-good
 
+This is the working text from which the Lean formalization was made, and the Lean sources refer
+to its lemma and display numbers. The version to read is the paper,
+[`paper/erdos-1182.pdf`](paper/erdos-1182.pdf), which uses the same numbers.
+
 Status: checked by one AI referee, verdict "confirmed" (`referee/1182-proof1.json`), and
 formalized in Lean without hypotheses (`Erdos1182.main`, see `README.md`). No human has
-refereed it. This is a partial result on a refinement of problem 1182 (the constant in `F(n) = Θ(n)`); it is not a resolution of the
-problem.
+refereed it. This is a partial result on a refinement of problem 1182 (the constant in
+`F(n) = Θ(n)`); it is not a resolution of the problem. It is not the strongest bound that has
+been announced: a manuscript made public on 27 December 2026, after this text was written, states
+`F(n) ≥ ⌊5n/4⌋` for large `n` (github.com/palmentropyc/erdos-1182; neither refereed by a human
+nor formalized).
 
 ## Statement
 
@@ -15,12 +22,15 @@ graph with `n` vertices and at most `q` edges is good.
 connected graph with `n ≥ n_0` vertices and at most `(6/5 + c) n` edges is good.
 Hence `F(n) ≥ ⌊(6/5 + c) n⌋` for `n ≥ n_0`.
 
-Earlier lower bounds: `(17n+1)/15` for `n ≥ 4` (Burr, Erdős, Faudree, Rousseau,
-Schelp, Ars Combin. 10 (1980), Theorem 1(a), [BEFRS]) and `n + ⌊(n−1)/6⌋` for
+Lower bounds by others: `(17n+1)/15` for `n ≥ 4` (Burr, Erdős, Faudree, Rousseau,
+Schelp, Ars Combin. 10 (1980), Theorem 1(a), [BEFRS]); `n + ⌊(n−1)/6⌋` for
 `n ≥ 4` (P. Kataria, unrefereed preprint, version 2, 4 December 2026,
-github.com/Sovi11/erdos-1182, [K]). A Lean project gives `43 F(n) ≥ 51n − 46` for
-`n ≥ 4` (github.com/sntntHb/erdos-1182-lower-bound, December 2026, unrefereed); it is
-not used here. The constants `c`, `n_0` are not computed.
+github.com/Sovi11/erdos-1182, [K]); `43 F(n) ≥ 51n − 46` for `n ≥ 4` (K. Takeyama,
+Lean, unrefereed, Zenodo 10.5281/zenodo.24808740, 4 December 2026); and, later than this
+text, the claim `⌊5n/4⌋` for large `n` mentioned above. None of these is used here. The
+placement of `B` in a maximum independent set of the red graph, with averaging and a matching
+of the vertices of degree two, already occurs in Takeyama's proof. The constants `c`, `n_0`
+are not computed.
 
 ## Conventions
 
@@ -333,7 +343,7 @@ for small `γ`. ∎
   `R(K_3, H) ≤ 2e(H) + 1`, used in [K], is not needed.
 * The argument does not use the bound `ℓ ≤ 5k` for the order of the core, which
   is what limits the route described in [K, Remark 8].
-* `HEURISTIC`: write `ε = k/n`. On a grid with `γ = 0` (`param_scan.py`), the
+* `HEURISTIC`: write `ε = k/n`. On a grid with `γ = 0` (`scripts/param_scan.py`), the
   limiting inequalities of this two-step argument exclude every grid point for
   the tested values `ε ≤ 0.2075`, and leave one for `ε = 0.2085`, at `λ = 1`,
   `π = 2/3`, `δ_1 = δ_2 = 0`. At that point the condition is

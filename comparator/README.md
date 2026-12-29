@@ -89,5 +89,5 @@ Lean default kernel accepts the solution
 Your solution is okay!
 ```
 
-(One warning line from `fake-landrun.sh`, with local paths, is left out.) The workflow has not been
-run yet at the time of writing.
+(One warning line from `fake-landrun.sh` is left out.) The workflow runs the same comparison on Linux
+with the real `landrun`.

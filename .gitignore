@@ -1,3 +1,15 @@
+# Lean and Python build outputs
 .lake/
 .lake
 __pycache__/
+
+# LaTeX build outputs (the PDF is tracked)
+paper/*.aux
+paper/*.log
+paper/*.out
+paper/*.toc
+paper/*.fls
+paper/*.fdb_latexmk
+paper/*.synctex.gz
+
+.DS_Store

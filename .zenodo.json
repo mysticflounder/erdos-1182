@@ -1,0 +1,25 @@
+{
+  "upload_type": "publication",
+  "publication_type": "preprint",
+  "title": "Connected graphs with at most (6/5+c)n edges are K3-good",
+  "creators": [
+    {
+      "name": "McKenna, Adam"
+    }
+  ],
+  "description": "A connected graph G on n vertices satisfies R(K3,G) >= 2n-1, and it is called K3-good when equality holds. Burr, Erdős, Faudree, Rousseau and Schelp asked for estimates of F(n), the largest q such that every connected graph with n vertices and at most q edges is good (Erdős Problem 1182). We prove that there is an absolute constant c > 0 such that every connected graph with n vertices and at most (6/5+c)n edges is good when n is large. The theorem is formalized in Lean 4 with mathlib, without additional hypotheses. It is not the strongest bound that has been announced: a later public manuscript (27 December 2026), neither refereed by a human nor formalized, states F(n) >= floor(5n/4) for large n.\n\nThe proof and the formalization were produced by AI agents and have not had human peer review.\n\nThe paper is the file paper/erdos-1182.pdf in this record; its LaTeX source is paper/erdos-1182.tex.",
+  "access_right": "open",
+  "license": "cc-by-4.0",
+  "language": "eng",
+  "keywords": [
+    "Erdős problems",
+    "Ramsey theory",
+    "Ramsey goodness",
+    "triangle-free graphs",
+    "sparse graphs",
+    "Lean 4",
+    "formal verification"
+  ],
+  "version": "1.0.0",
+  "publication_date": "2026-12-29"
+}

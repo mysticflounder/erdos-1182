@@ -1,11 +1,10 @@
 # formalization.yaml (v0.3): metadata for the Lean formalization in this repository.
-# {{NEEDS_ADAM_INPUT}} marks values that only the project owner can fill in.
 
 version: "v0.3"
 
 project:
   name: "erdos-1182"
-  authors: ["mysticflounder"]
+  authors: ["Adam McKenna"]
   license: "MIT"
 
 arxiv_categories: ["math.CO"]
@@ -17,11 +16,11 @@ sources:
     id: "https://www.erdosproblems.com/1182"
     type: "web page"
     note: "The problem. This formalization improves a lower bound; it does not settle the estimate of F(n)."
-  - title: "Every connected graph with at most (6/5 + c)n edges is K₃-good for large n (proof.md)"
-    authors: ["mysticflounder"]
-    id: "proof.md in this repository"
-    type: "unrefereed manuscript, written by an AI agent"
-    note: "The informal proof that was formalized."
+  - title: "Connected graphs with at most (6/5+c)n edges are K3-good (paper/erdos-1182.pdf)"
+    authors: ["Adam McKenna"]
+    id: "paper/erdos-1182.tex in this repository"
+    type: "unrefereed manuscript, written by AI agents"
+    note: "The pen-and-paper proof. proof.md is the earlier working text that was formalized; both use the same lemma numbers."
   - title: "An extremal problem in generalized Ramsey theory"
     authors: ["S. A. Burr", "P. Erdős", "R. J. Faudree", "C. C. Rousseau", "R. H. Schelp"]
     id: "Ars Combin. 10 (1980), 193-203"
@@ -32,6 +31,16 @@ sources:
     id: "https://github.com/Sovi11/erdos-1182 (version 2, 2026-12-04)"
     type: "preprint"
     note: "Source of Lemma 1(c) of proof.md (removal of a pendant triangle) and of the bound F(n) >= n + floor((n-1)/6)."
+  - title: "Improving the Lower Bound on Erdős Problem #1182 (Lean)"
+    authors: ["K. Takeyama"]
+    id: "https://doi.org/10.5281/zenodo.24808740; version 1.0.0: https://doi.org/10.5281/zenodo.24733974"
+    type: "Lean development"
+    note: "Earlier use of the first embedding step (core vertices in a maximum red-independent set, then matching). Not used by this code."
+  - title: "Erdős problem 1182: F(n) >= floor(5n/4) for all large n"
+    authors: ["D. Seijo (repository palmentropyc/erdos-1182), text by Claude Opus 5.6"]
+    id: "https://github.com/palmentropyc/erdos-1182 (commit 3df7bde, 2026-12-27)"
+    type: "unrefereed manuscript"
+    note: "A later, stronger claimed bound. Not formalized here or there; not used."
 
 status:
   scope: >
@@ -64,16 +73,16 @@ status:
 automation:
   methods:
     - method: "agent"
-      models: ["Anthropic Claude (claude-opus-5-6 for the informal proof)"]
+      models: ["Anthropic Claude (claude-opus-5-6 for the informal proof; claude-sonnet-5-6 for the paper)"]
       framework: "Claude Code"
       tool_setup: >
-        AI agents wrote the informal proof (2026-12-24), refereed it, and wrote the Lean
-        formalization and this packaging (2026-12-26).
+        AI agents wrote the informal proof (2026-12-24), refereed it, wrote the Lean
+        formalization (2026-12-26), and wrote the paper and prepared the repository (2026-12-29).
       cost:
-        wall_time: "{{NEEDS_ADAM_INPUT}}"
-        spend_usd: "{{NEEDS_ADAM_INPUT}}"
-        hardware: "{{NEEDS_ADAM_INPUT}}"
-        tokens: "{{NEEDS_ADAM_INPUT}}"
+        wall_time: "not recorded"
+        spend_usd: "not recorded"
+        hardware: "not recorded; GitHub Actions ubuntu-latest for CI"
+        tokens: "not recorded"
 
 fidelity:
   divergences: >
@@ -89,16 +98,16 @@ review:
   reviewers: []
   notes: >
     One AI referee report on proof.md (referee/1182-proof1.json, verdict: confirmed). No human
-    peer review of the proof or of the formalization.
+    peer review of the proof, the formalization or the paper.
 
 alignment:
   namespace: "Erdos1182 (restated under Headline for the comparator)"
   statements:
-    - source: "proof.md, Theorem, first sentence"
+    - source: "Paper, Theorem 1"
       lean: "Erdos1182.main"
       module: "Erdos1182"
       status: "proved"
-    - source: "proof.md, Theorem, second sentence (lower bound for F)"
+    - source: "Paper, Corollary 2 (lower bound for F)"
       lean: "Erdos1182.floor_le_F"
       module: "Erdos1182"
       status: "proved"
