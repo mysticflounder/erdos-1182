@@ -14,7 +14,7 @@ This repository proves $F(n) \ge \lfloor (6/5 + c)\,n \rfloor$ for an absolute c
 all large $n$. **This is not the best bound that has been announced:** a later public manuscript
 states $\lfloor 5n/4 \rfloor$ (see below).
 
-**Paper:** [`paper/erdos-1182.pdf`](paper/erdos-1182.pdf), version 1.0.0, 29 December 2026.
+**Paper:** [`paper/erdos-1182.pdf`](paper/erdos-1182.pdf), version 1.0.0, 30 December 2026.
 
 ## Prior and concurrent work
 
@@ -164,8 +164,7 @@ The proof does not depend on any of the programs.
 
 ## How this was produced and checked
 
-- AI agents (Anthropic Claude models) wrote the proof, during a pass over open Erdős problems in
-  December 2026. The proof is dated 2026-12-24.
+- AI agents (Anthropic Claude models) wrote the proof. It is dated 2026-12-24.
 - One AI referee, from the same model family, checked the proof line by line and confirmed it. It
   could not search the web, so it left novelty open.
 - AI agents wrote the Lean formalization (2026-12-26) and the paper (2026-12-29). Lean checks the
