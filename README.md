@@ -174,13 +174,16 @@ The proof does not depend on any of the programs.
 
 ## How to cite
 
-See [`CITATION.cff`](CITATION.cff). No DOI has been issued yet. In BibTeX:
+DOI (all versions): [10.5281/zenodo.25784519](https://doi.org/10.5281/zenodo.25784519).
+
+See [`CITATION.cff`](CITATION.cff). In BibTeX:
 
 ```bibtex
 @misc{McKenna2026Erdos1182,
   author       = {McKenna, Adam},
   title        = {Connected graphs with at most $(6/5+c)n$ edges are $K_3$-good},
   year         = {2026},
+  doi          = {10.5281/zenodo.25784519},
   howpublished = {\url{https://github.com/mysticflounder/erdos-1182}},
   note         = {Version 1.0.0. Manuscript and Lean formalization}
 }
