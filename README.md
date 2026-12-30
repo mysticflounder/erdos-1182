@@ -20,6 +20,9 @@ states $\lfloor 5n/4 \rfloor$ (see below).
 
 ### Lower bounds for F(n)
 
+The table omits some smaller slopes that follow from goodness theorems about larger families of
+graphs.
+
 | Date | Bound | Source | Status |
 |---|---|---|---|
 | 1980 | $(17n+1)/15$ for $n \ge 4$ | Burr, Erdős, Faudree, Rousseau, Schelp [1] | published |
@@ -30,8 +33,8 @@ states $\lfloor 5n/4 \rfloor$ (see below).
 | 2026-12-27 | $\lfloor 5n/4 \rfloor$ for large $n$ | D. Seijo, with Claude [5] | hand proof; no human review; not formalized |
 
 We know of no source dated before 24 December 2026 that states a lower bound with slope $6/5$ or
-more. For moderate $n$ the bound of [4], which holds for every $n \ge 4$, is the strongest explicit
-one in the table.
+more. For moderate $n$ the bound of [4] is the one to use: it holds for every $n \ge 4$, and it covers
+every graph covered by the rows of 1980, 2025 and 2026-09-28.
 
 ### The claim F(n) ≥ ⌊5n/4⌋
 
@@ -64,9 +67,9 @@ If correct, it implies our theorem with $c = 1/20$.
   check these.
 - $f(n) = \Theta(n^{3/2} (\log n)^{1/2})$. The lower bound is in [1]. Matching upper bounds are claimed
   by Liesegang [12] (Lean) and Q. Gu [13] (manuscript).
-- Brandt expects $2n < F(n) < 6n$. A public project [14] works towards $2n < F(n)$, which would imply
-  every lower bound above; on 2026-12-29 each of its routes still had a step without a proof, as far
-  as we could tell from its files.
+- Brandt expects $2n < F(n) < 6n$. A public project [14] works towards $2n < F(n)$ for large $n$,
+  which would imply, for large $n$, every lower bound above; on 2026-12-29 each of its routes still
+  had a step without a proof, as far as we could tell from its files.
 
 The searches behind this section (26 and 29 December 2026) were not exhaustive. We did not have
 access to MathSciNet and did not obtain the original text of [7]. We make no claim of priority. If
@@ -206,7 +209,8 @@ See [`CITATION.cff`](CITATION.cff). No DOI has been issued yet. In BibTeX:
 10. Y. Yu, https://doi.org/10.5281/zenodo.24703486
 11. rpinho, https://github.com/rpinho/math (directories `erdos/1182` and `erdos/1182-495`).
 12. Liesegang, https://github.com/Liesegang/erdos-1182-lean
-13. Q. Gu, manuscript, https://doi.org/10.5281/zenodo.22697302
+13. Q. Gu, manuscript, https://doi.org/10.5281/zenodo.22697302; also
+    https://hexagonmath.org/abs/2612.00610v1
 14. https://github.com/lefttosolve2/open-math-agents
 
 ## Licence

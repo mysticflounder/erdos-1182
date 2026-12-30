@@ -98,9 +98,10 @@ since \(\lfloor(6/5+c)n\rfloor\le\binom n2\) for large \(n\). The constant \(n_0
 computed.
 
 \subsection{Earlier and concurrent lower bounds}
-Table~\ref{tab:bounds} lists the lower bounds for \(F(n)\) that we know, with the dates
-on which they were made public. The dates for 2026 are those of the repositories,
-deposits or submissions cited.
+Table~\ref{tab:bounds} lists lower bounds for \(F(n)\), with the dates on which they were
+made public. The dates for 2026 are those of the repositories, deposits or submissions
+cited. The table omits some smaller slopes that follow from goodness theorems about
+larger families of graphs.
 
 \begin{table}[ht]
 \centering
@@ -128,10 +129,12 @@ date & bound & source and status \\
 
 We know of no source dated before 24 December 2026 that states a lower bound with
 slope \(6/5\) or more. A larger slope, \(5/4\), was announced three days later.
-For moderate \(n\) the bound of \cite{T}, valid for all \(n\ge4\), is the strongest
-explicit one in the table. A public project \cite{OMA} works towards \(2n<F(n)\),
-which would imply all of the bounds above; on 29 December 2026 each of its routes
-still had a step without a proof, as far as we could tell from its files.
+For moderate \(n\) the bound of \cite{T} is the one to use: it holds for every
+\(n\ge4\), and it covers every graph covered by the rows of 1980, 2025 and
+28~September. A public project \cite{OMA} works towards \(2n<F(n)\) for large \(n\),
+which would imply, for large \(n\), every lower bound in the table; on 29 December 2026
+each of its routes still had a step without a proof, as far as we could tell from its
+files.
 
 \subsection{The later claim of slope \texorpdfstring{\(5/4\)}{5/4}}\label{sec:seijo}
 The repository \cite{S} appeared on 27 December 2026. Its text was written by Claude
@@ -540,16 +543,17 @@ If \(|X|\ge h\), then \(E_2\) has no edge, contrary to (F2). So \(|X|<h\). Put
 \(\xi=|X|/h<1\).
 
 \emph{A lower bound for the densities.} By (F1) and (F2), for \(i=1,2\),
-\(1-\dens E_i\le(\lambda-c)/\sigma+O(\gamma)\) with \(c=\max(\pi,2-2\pi)\ge2/3\). Since
-\(c>2/5\), the quotient \((\lambda-c)/(\lambda-2/5)\) increases with \(\lambda\le1\). So
+\(1-\dens E_i\le(\lambda-\mu)/\sigma+O(\gamma)\) with \(\mu=\max(\pi,2-2\pi)\ge2/3\).
+Since \(\mu>2/5\), the quotient \((\lambda-\mu)/(\lambda-2/5)\) increases with
+\(\lambda\le1\). So
 \begin{equation}
-\dens E_i\ge g-O(\gamma),\qquad g=1-\tfrac53(1-c)=(5c-2)/3\ge 4/9 .
+\dens E_i\ge\beta-O(\gamma),\qquad\beta=1-\tfrac53(1-\mu)=(5\mu-2)/3\ge 4/9 .
 \end{equation}
 
 \emph{A lower bound for \(\xi\).} By (9), (11) and (1),
-\(\xi\ge g\pi/(2/5)-O(\gamma)=\tfrac52g\pi-O(\gamma)\). We claim that
-\(g\pi\ge8/27\). If \(\pi\ge2/3\), then \(c=\pi\) and \(g\pi\ge(4/9)(2/3)\). If
-\(1/2\le\pi\le2/3\), then \(g\pi=(8\pi-10\pi^2)/3\) is concave in \(\pi\), with the values
+\(\xi\ge\beta\pi/(2/5)-O(\gamma)=\tfrac52\beta\pi-O(\gamma)\). We claim that
+\(\beta\pi\ge8/27\). If \(\pi\ge2/3\), then \(\mu=\pi\) and \(\beta\pi\ge(4/9)(2/3)\). If
+\(1/2\le\pi\le2/3\), then \(\beta\pi=(8\pi-10\pi^2)/3\) is concave in \(\pi\), with the values
 \(1/2\) at \(\pi=1/2\) and \(8/27\) at \(\pi=2/3\). So
 \(\xi\ge20/27-O(\gamma)>1/2\).
 
@@ -678,7 +682,8 @@ paths},
 Q.~Gu,
 \href{https://doi.org/10.5281/zenodo.22697302}{\emph{Minimum Ramsey numbers for graphs
 with a prescribed number of edges}},
-manuscript, Zenodo, 2026.
+manuscript, Zenodo, 2026; also
+\href{https://hexagonmath.org/abs/2612.00610v1}{Hexagon 2612.00610}.
 
 \bibitem{Ho}
 W.~Hoeffding,
@@ -694,8 +699,8 @@ version~2, 4 December 2026.
 
 \bibitem{Li}
 Liesegang,
-\href{https://github.com/Liesegang/erdos-1182-lean}{\emph{Erd\H{o}s Problem 1182, Lean
-formalization}},
+\href{https://github.com/Liesegang/erdos-1182-lean}{\emph{Erd\H{o}s Problem 1182 in
+Lean~4}},
 2026.
 
 \bibitem{Mathlib}
